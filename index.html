@@ -16279,10 +16279,10 @@ ${def.description}` : 'Not yet earned. Complete its companion quest to unlock it
     function resizeCanvas() {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-      const smallScreen = coarse || w <= 900 || h <= 520;
-      const shortSide = coarse ? MOBILE_REF_SHORT_SIDE : PC_REF_SHORT_SIDE; // touch devices draw fewer pixels, with bigger characters
-      viewScale = smallScreen ? Math.max(1, shortSide / Math.min(w, h)) : 1;
+      const touch = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+      const smallScreen = w <= 900 || h <= 520;
+      // every touch screen, tablets included, draws the same smaller view: fewer pixels, bigger characters
+      viewScale = touch ? MOBILE_REF_SHORT_SIDE / Math.min(w, h) : smallScreen ? Math.max(1, PC_REF_SHORT_SIDE / Math.min(w, h)) : 1;
       gameCanvas.width = Math.round(w * viewScale);
       gameCanvas.height = Math.round(h * viewScale);
       ctx.imageSmoothingEnabled = false;
