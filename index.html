@@ -14956,7 +14956,7 @@ ${def.description}` : 'Not yet earned. Complete its companion quest to unlock it
       btn.addEventListener('click', handler);
     }
 
-    // Attack button doubles as an aim stick: tap to swing, hold to combo, drag to choose the direction.
+    // Attack button doubles as an aim stick: tap to swing, or hold and drag to aim and release to swing.
     const AttackPad = { id: null, x: 0, y: 0, angle: null };
     (function bindAttackPad() {
       const btn = document.getElementById('btnTouchAttack');
@@ -14967,7 +14967,6 @@ ${def.description}` : 'Not yet earned. Complete its companion quest to unlock it
         const t = e.changedTouches[0];
         AttackPad.id = t.identifier; AttackPad.x = t.clientX; AttackPad.y = t.clientY; AttackPad.angle = null;
         btn.classList.add('pressed');
-        performSwordAttack();
       }, { passive: false });
       btn.addEventListener('touchmove', e => {
         e.preventDefault();
@@ -14977,7 +14976,8 @@ ${def.description}` : 'Not yet earned. Complete its companion quest to unlock it
         if (Math.hypot(dx, dy) > 14) AttackPad.angle = Math.atan2(dy, dx);
       }, { passive: false });
       const release = e => { if (mine(e)) { AttackPad.id = null; AttackPad.angle = null; btn.classList.remove('pressed'); } };
-      btn.addEventListener('touchend', release);
+      // one swing per press, when the thumb lifts
+      btn.addEventListener('touchend', e => { if (!mine(e)) return; const aimed = AttackPad.angle; release(e); performSwordAttack(aimed); });
       btn.addEventListener('touchcancel', release);
       btn.addEventListener('click', () => performSwordAttack());
       window.addEventListener('blur', () => { AttackPad.id = null; AttackPad.angle = null; btn.classList.remove('pressed'); });
@@ -14988,7 +14988,6 @@ ${def.description}` : 'Not yet earned. Complete its companion quest to unlock it
         Player.aimAngle = AttackPad.angle;
         Player.facing = Math.cos(AttackPad.angle) >= 0 ? 'right' : 'left';
       }
-      if (Player.attackCooldown <= 0 && Player.attackTimer <= 0) performSwordAttack(AttackPad.angle);
     }
     bindTouchAction('btnTouchDash', () => performDash());
     bindTouchAction('btnTouchInteract', () => triggerInteract());
